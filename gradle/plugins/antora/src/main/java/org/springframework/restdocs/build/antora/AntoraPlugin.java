@@ -14,7 +14,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.gradle.node.NodeExtension;
@@ -57,11 +56,11 @@ public class AntoraPlugin implements Plugin<Project> {
 		TaskProvider<GenerateAntoraPlaybook> generateAntoraPlaybook = tasks.register("generateAntoraPlaybook",
 				GenerateAntoraPlaybook.class, (task) -> task.getOutputFile()
 					.set(nodeProjectDir.map((directory) -> directory.file("antora-playbook.yml"))));
-		TaskProvider<Copy> copyAntoraPackageJson = tasks.register("copyAntoraPackageJson", Copy.class, (task) -> {
-			task.from(target.getRootProject().file("antora"),
-					(spec) -> spec.include("package.json", "package-lock.json", "patches/**"))
-				.into(nodeProjectDir);
-		});
+		TaskProvider<Copy> copyAntoraPackageJson = tasks.register("copyAntoraPackageJson", Copy.class,
+				(task) -> task
+					.from(target.getRootProject().file("antora"),
+							(spec) -> spec.include("package.json", "package-lock.json", "patches/**"))
+					.into(nodeProjectDir));
 		TaskProvider<NpmInstallTask> npmInstall = tasks.register("antoraNpmInstall", NpmInstallTask.class, (task) -> {
 			task.dependsOn(copyAntoraPackageJson);
 			Map<String, String> environment = new HashMap<>();
@@ -120,7 +119,8 @@ public class AntoraPlugin implements Plugin<Project> {
 		return project.provider(() -> {
 			String version = project.getVersion().toString();
 			Map<String, String> attributes = new LinkedHashMap<>();
-			attributes.put("branch-or-tag", version.toString().endsWith("SNAPSHOT") ? "main" : "v$%s".formatted(version));
+			attributes.put("branch-or-tag",
+					version.toString().endsWith("SNAPSHOT") ? "main" : "v$%s".formatted(version));
 			attributes.put("github", "https://github.com/spring-projects/spring-restdocs");
 			attributes.put("include-java", "ROOT:example$java/org/springframework/restdocs/docs");
 			attributes.put("project-version", version.toString());
