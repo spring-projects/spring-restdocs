@@ -1,10 +1,10 @@
 /*
- * Copyright 2014-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.restdocs.build.conventions;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -131,16 +131,11 @@ class JavaBasePluginConventions extends Conventions<JavaBasePlugin> {
 	}
 
 	private void configureJarTasks() {
-		TaskProvider<ExtractResources> extractLegalResources = getProject().getTasks()
-			.register("extractLegalResources", ExtractResources.class, (task) -> {
-				task.getPackageName().set("org.springframework.restdocs.build.legal");
-				task.getDestinationDirectory().set(getProject().getLayout().getBuildDirectory().dir("legal"));
-				task.getResourceNames().set(Arrays.asList("LICENSE.txt", "NOTICE.txt"));
-				task.getProperties().put("version", getProject().getVersion().toString());
-			});
+		TaskProvider<SyncLegalResources> syncLegalResources = getProject().getTasks()
+			.register("syncLegalResources", SyncLegalResources.class);
 		getProject().getTasks()
 			.withType(Jar.class)
-			.configureEach((jar) -> jar.metaInf((metaInf) -> metaInf.from(extractLegalResources)));
+			.configureEach((jar) -> jar.metaInf((metaInf) -> metaInf.from(syncLegalResources)));
 	}
 
 }
