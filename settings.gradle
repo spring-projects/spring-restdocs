@@ -10,6 +10,8 @@ plugins {
 	id "io.spring.develocity.conventions" version "0.0.24"
 }
 
+enableFeaturePreview("NO_IMPLICIT_LOOKUP_IN_PARENT_PROJECTS")
+
 rootProject.name = "spring-restdocs"
 
 include "spring-restdocs-asciidoctor"

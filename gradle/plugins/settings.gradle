@@ -1,17 +1,10 @@
 pluginManagement {
-	new File(rootDir.parentFile.parentFile, "gradle.properties").withInputStream {
-		def properties = new Properties()
-		properties.load(it)
-		properties.each { key, value ->
-			if (key.endsWith("Version")) {
-				gradle.extensions.extraProperties.set(key, value)
-			}
-		}
-	}
 	plugins {
-		id "io.spring.javaformat" version gradle.extensions.extraProperties.get("javaFormatVersion")
+		id "io.spring.javaformat" version javaFormatVersion
 	}
 }
+
+enableFeaturePreview("NO_IMPLICIT_LOOKUP_IN_PARENT_PROJECTS")
 
 include "antora"
 include "conventions"

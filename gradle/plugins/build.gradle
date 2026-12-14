@@ -3,16 +3,6 @@ plugins {
 	id "base"
 }
 
-new File(rootDir.parentFile.parentFile, "gradle.properties").withInputStream {
-	def properties = new Properties()
-	properties.load(it)
-	properties.each { key, value ->
-		if (key.endsWith("Version")) {
-			project.ext.set(key, value)
-		}
-	}
-}
-
 subprojects {
 	apply plugin: "io.spring.javaformat"
 	apply plugin: "checkstyle"
