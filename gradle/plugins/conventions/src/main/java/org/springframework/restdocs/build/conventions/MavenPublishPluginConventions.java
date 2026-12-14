@@ -1,5 +1,6 @@
 /*
- * Copyright 2014-present the original author or authors.
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
  */
 
 package org.springframework.restdocs.build.conventions;
@@ -71,8 +72,7 @@ class MavenPublishPluginConventions extends Conventions<MavenPublishPlugin> {
 				options.addStringOption("-quiet");
 				options.encoding("UTF-8");
 				options.source("17");
-				options.links(
-						"https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/",
+				options.links("https://docs.spring.io/spring-framework/docs/7.0.x/javadoc-api/",
 						"https://docs.hibernate.org/validator/9.0/api/",
 						"https://jakarta.ee/specifications/bean-validation/3.1/apidocs/");
 			});
