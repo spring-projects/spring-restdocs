@@ -8,6 +8,9 @@ package org.springframework.restdocs.build.conventions;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 
+import io.spring.gradle.conventions.legal.LegalConventionsPlugin;
+import io.spring.gradle.conventions.pom.PomConventionsPlugin;
+
 /**
  * A {@link Plugin} that applies the Spring REST Docs project's Gradle build conventions.
  *
@@ -21,6 +24,8 @@ public class ConventionsPlugin implements Plugin<Project> {
 		new MavenPublishPluginConventions(project).apply();
 		new JavaTestFixturesPluginConventions(project).apply();
 		new NoHttpConventions(project).apply();
+		project.getPlugins().apply(LegalConventionsPlugin.class);
+		project.getPlugins().apply(PomConventionsPlugin.class);
 	}
 
 }

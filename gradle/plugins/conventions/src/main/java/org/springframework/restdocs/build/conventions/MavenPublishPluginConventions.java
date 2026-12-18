@@ -39,12 +39,6 @@ class MavenPublishPluginConventions extends Conventions<MavenPublishPlugin> {
 	}
 
 	private void configureMavenPublication(MavenPublication maven) {
-		configureContents(maven);
-		configurePom(maven);
-	}
-
-	@SuppressWarnings("deprecation")
-	private void configureContents(MavenPublication maven) {
 		getProject().getPlugins().withType(JavaPlugin.class).configureEach((javaPlugin) -> {
 			getProject().afterEvaluate((evaluated) -> {
 				if (((Jar) evaluated.getTasks().getByName(JavaPlugin.JAR_TASK_NAME)).isEnabled()) {
@@ -90,37 +84,6 @@ class MavenPublishPluginConventions extends Conventions<MavenPublishPlugin> {
 				repository.setUrl(deploymentRepository);
 			});
 		}
-	}
-
-	private void configurePom(MavenPublication maven) {
-		maven.pom((pom) -> {
-			pom.getName().set(getProject().provider(getProject()::getDescription));
-			pom.getDescription().set(getProject().provider(getProject()::getDescription));
-			pom.getUrl().set("https://github.com/spring-projects/spring-restdocs");
-			pom.organization((organization) -> {
-				organization.getName().set("Spring IO");
-				organization.getUrl().set("https://projects.spring.io/spring-restdocs");
-			});
-			pom.licenses((licenses) -> licenses.license((licence) -> {
-				licence.getName().set("The Apache Software License, Version 2.0");
-				licence.getUrl().set("https://www.apache.org/licenses/LICENSE-2.0.txt");
-				licence.getDistribution().set("repo");
-			}));
-			pom.scm((scm) -> {
-				scm.getUrl().set("https://github.com/spring-projects/spring-restdocs");
-				scm.getConnection().set("scm:git:git://github.com/spring-projects/spring-restdocs");
-				scm.getDeveloperConnection().set("scm:git:git://github.com/spring-projects/spring-restdocs");
-			});
-			pom.developers((developers) -> developers.developer((developer) -> {
-				developer.getId().set("wilkinsona");
-				developer.getName().set("Andy Wilkinson");
-				developer.getEmail().set("andy.wilkinson@broadcom.com");
-			}));
-			pom.issueManagement((issueManagement) -> {
-				issueManagement.getSystem().set("GitHub");
-				issueManagement.getUrl().set("https://github.com/spring-projects/spring-restdocs/issues");
-			});
-		});
 	}
 
 }
