@@ -2,17 +2,23 @@ pluginManagement {
 	repositories {
 		mavenCentral()
 		gradlePluginPortal()
+		maven { url = "https://repo.spring.io/snapshot" }
 	}
 	includeBuild "gradle/plugins"
 }
 
 plugins {
 	id "io.spring.develocity.conventions" version "0.0.24"
+	id "io.spring.conventions.settings" version "0.0.1"
 }
 
 enableFeaturePreview("NO_IMPLICIT_LOOKUP_IN_PARENT_PROJECTS")
 
 rootProject.name = "spring-restdocs"
+
+spring {
+	projectIdentifier = "spring-restdocs"
+}
 
 include "spring-restdocs-asciidoctor"
 include "spring-restdocs-bom"

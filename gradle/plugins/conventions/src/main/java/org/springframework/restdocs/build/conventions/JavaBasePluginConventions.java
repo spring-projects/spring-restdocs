@@ -49,7 +49,6 @@ class JavaBasePluginConventions extends Conventions<JavaBasePlugin> {
 		configureJavaCompileTasks();
 		configureTestTasks();
 		configureDependencyManagement();
-		configureJarTasks();
 	}
 
 	private void configureNullability() {
@@ -124,14 +123,6 @@ class JavaBasePluginConventions extends Conventions<JavaBasePlugin> {
 
 	private void configureJavaFormat() {
 		getProject().getPlugins().apply(SpringJavaFormatPlugin.class);
-	}
-
-	private void configureJarTasks() {
-		TaskProvider<SyncLegalResources> syncLegalResources = getProject().getTasks()
-			.register("syncLegalResources", SyncLegalResources.class);
-		getProject().getTasks()
-			.withType(Jar.class)
-			.configureEach((jar) -> jar.metaInf((metaInf) -> metaInf.from(syncLegalResources)));
 	}
 
 }
