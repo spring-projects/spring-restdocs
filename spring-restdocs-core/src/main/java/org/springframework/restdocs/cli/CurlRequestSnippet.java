@@ -163,7 +163,8 @@ public class CurlRequestSnippet extends TemplatedSnippet {
 	private void writeContent(CliOperationRequest request, List<String> lines) {
 		String content = request.getContentAsString();
 		if (StringUtils.hasText(content)) {
-			lines.add(String.format("-d '%s'", escapeSingleQuotes(content)));
+			String option = content.startsWith("@") ? "--data-raw" : "-d";
+			lines.add(String.format("%s '%s'", option, escapeSingleQuotes(content)));
 		}
 	}
 
