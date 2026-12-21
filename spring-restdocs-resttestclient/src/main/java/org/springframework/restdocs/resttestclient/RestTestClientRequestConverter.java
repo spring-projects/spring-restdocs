@@ -10,7 +10,9 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -18,6 +20,8 @@ import org.jspecify.annotations.Nullable;
 
 import org.springframework.core.ResolvableType;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.converter.multipart.FilePart;
 import org.springframework.http.converter.multipart.MultipartHttpMessageConverter;
@@ -32,6 +36,7 @@ import org.springframework.restdocs.operation.RequestCookie;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import org.springframework.test.web.servlet.client.ExchangeResult;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.MultiValueMap;
 import org.springframework.util.StreamUtils;
 
@@ -51,8 +56,26 @@ class RestTestClientRequestConverter implements RequestConverter<ExchangeResult>
 	@Override
 	public OperationRequest convert(ExchangeResult result) {
 		HttpHeaders headers = extractRequestHeaders(result);
-		return new OperationRequestFactory().create(result.getUrl(), result.getMethod(), result.getRequestBodyContent(),
-				headers, extractRequestParts(result), extractCookies(headers));
+		List<OperationRequestPart> parts = extractRequestParts(result);
+		byte[] content = result.getRequestBodyContent();
+		if (!CollectionUtils.isEmpty(parts)) {
+			// Describe the request by its parts, as MockMvcRequestConverter does. The
+			// boundary belongs to the raw body so it's removed along with it.
+			content = new byte[0];
+			removeBoundary(headers);
+		}
+		return new OperationRequestFactory().create(result.getUrl(), result.getMethod(), content, headers, parts,
+				extractCookies(headers));
+	}
+
+	private void removeBoundary(HttpHeaders headers) {
+		MediaType contentType = headers.getContentType();
+		if (contentType != null) {
+			Map<String, String> parameters = new LinkedHashMap<>(contentType.getParameters());
+			if (parameters.keySet().removeIf("boundary"::equalsIgnoreCase)) {
+				headers.setContentType(new MediaType(contentType, parameters));
+			}
+		}
 	}
 
 	private HttpHeaders extractRequestHeaders(ExchangeResult result) {
@@ -70,6 +93,9 @@ class RestTestClientRequestConverter implements RequestConverter<ExchangeResult>
 			return parts.values().stream().flatMap(List::stream).map(this::createOperationRequestPart).toList();
 		}
 		catch (HttpMessageNotReadableException ex) {
+			return Collections.emptyList();
+		}
+		catch (HttpMessageConversionException ex) {
 			return Collections.emptyList();
 		}
 		catch (IOException ex) {
