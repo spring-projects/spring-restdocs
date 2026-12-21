@@ -26,7 +26,7 @@ dependencies {
 	}
 	api(enforcedPlatform("org.assertj:assertj-core:3.27.7"))
 	api(enforcedPlatform("org.mockito:mockito-bom:5.25.0"))
-	api(enforcedPlatform("org.junit:junit-bom:6.0.1"))
+	api(enforcedPlatform("org.junit:junit-bom:6.0.3"))
 	api(enforcedPlatform("org.springframework:spring-framework-bom:$springFrameworkVersion"))
 	api(enforcedPlatform("tools.jackson:jackson-bom:3.1.3"))
 }
