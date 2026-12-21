@@ -20,6 +20,10 @@ dependencies {
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+tasks.named("test") {
+	maxHeapSize = "1536M"
+}
+
 tasks.named("compileTestJava") {
 	options.nullability.checking = "tests"
 }
