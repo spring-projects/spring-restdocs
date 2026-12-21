@@ -24,7 +24,7 @@ dependencies {
 		api("org.jspecify:jspecify:1.0.1")
 		api("org.javamoney:moneta:1.4.5")
 	}
-	api(enforcedPlatform("org.assertj:assertj-core:3.27.4"))
+	api(enforcedPlatform("org.assertj:assertj-core:3.27.7"))
 	api(enforcedPlatform("org.mockito:mockito-bom:5.19.0"))
 	api(enforcedPlatform("org.junit:junit-bom:6.0.1"))
 	api(enforcedPlatform("org.springframework:spring-framework-bom:$springFrameworkVersion"))
