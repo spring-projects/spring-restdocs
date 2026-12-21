@@ -75,6 +75,15 @@ class CurlRequestSnippetTests {
 	}
 
 	@RenderedSnippetTest
+	void requestWithContentStartingWithAt(OperationBuilder operationBuilder, AssertableSnippets snippets)
+			throws IOException {
+		new CurlRequestSnippet(this.commandFormatter)
+			.document(operationBuilder.request("http://localhost/foo").method("POST").content("@alice").build());
+		assertThat(snippets.curlRequest()).isCodeBlock((codeBlock) -> codeBlock.withLanguage("bash")
+			.content("$ curl 'http://localhost/foo' -i -X POST --data-raw '@alice'"));
+	}
+
+	@RenderedSnippetTest
 	void getRequestWithQueryString(OperationBuilder operationBuilder, AssertableSnippets snippets) throws IOException {
 		new CurlRequestSnippet(this.commandFormatter)
 			.document(operationBuilder.request("http://localhost/foo?param=value").build());
