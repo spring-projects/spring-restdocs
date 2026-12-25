@@ -160,6 +160,30 @@ class FieldPathPayloadSubsectionExtractorTests {
 	}
 
 	@Test
+	void extractArraySubsectionWhenFirstMatchingNestedArrayIsNull() {
+		byte[] extractedPayload = new FieldPathPayloadSubsectionExtractor("roles[].more").extractSubsection(
+				"{\"roles\":[{\"more\":null},{\"more\":[{\"id\":1}]}]}".getBytes(), MediaType.APPLICATION_JSON,
+				Arrays.asList(new FieldDescriptor("[].id")));
+		assertThat(new String(extractedPayload)).isEqualTo("[{\"id\":1}]");
+	}
+
+	@Test
+	void extractArraySubsectionWhenAllMatchingNestedArraysAreNull() {
+		assertThatThrownBy(() -> new FieldPathPayloadSubsectionExtractor("roles[].more").extractSubsection(
+				"{\"roles\":[{\"more\":null},{\"more\":null}]}".getBytes(), MediaType.APPLICATION_JSON))
+			.isInstanceOf(PayloadHandlingException.class)
+			.hasMessage("roles[].more identifies a null section of the payload");
+	}
+
+	@Test
+	void extractNullSubsection() {
+		assertThatThrownBy(() -> new FieldPathPayloadSubsectionExtractor("a.b")
+			.extractSubsection("{\"a\":{\"b\":null}}".getBytes(), MediaType.APPLICATION_JSON))
+			.isInstanceOf(PayloadHandlingException.class)
+			.hasMessage("a.b identifies a null section of the payload");
+	}
+
+	@Test
 	void extractNonExistentSubsection() {
 		assertThatThrownBy(() -> new FieldPathPayloadSubsectionExtractor("a.c")
 			.extractSubsection("{\"a\":{\"b\":{\"c\":5}}}".getBytes(), MediaType.APPLICATION_JSON))
