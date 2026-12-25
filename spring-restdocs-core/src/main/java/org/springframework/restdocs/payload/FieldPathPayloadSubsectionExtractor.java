@@ -82,6 +82,9 @@ public class FieldPathPayloadSubsectionExtractor
 			if (value == ExtractedField.ABSENT) {
 				throw new PayloadHandlingException(this.fieldPath + " does not identify a section of the payload");
 			}
+			if (value == null) {
+				throw new PayloadHandlingException(this.fieldPath + " identifies a null section of the payload");
+			}
 			Map<JsonFieldPath, FieldDescriptor> descriptorsByPath = descriptors.stream()
 				.collect(Collectors.toMap(
 						(descriptor) -> JsonFieldPath.compile(this.fieldPath + "." + descriptor.getPath()),
@@ -104,7 +107,11 @@ public class FieldPathPayloadSubsectionExtractor
 					})
 					.collect(Collectors.toSet());
 				if (uncommonPaths.isEmpty()) {
-					value = extractedList.get(0);
+					value = extractedList.stream()
+						.filter((item) -> item != null && item != ExtractedField.ABSENT)
+						.findFirst()
+						.orElseThrow(() -> new PayloadHandlingException(
+								this.fieldPath + " identifies a null section of the payload"));
 				}
 				else {
 					String message = this.fieldPath + " identifies multiple sections of "
