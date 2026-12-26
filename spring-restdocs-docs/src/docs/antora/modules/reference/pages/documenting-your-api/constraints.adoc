@@ -24,6 +24,28 @@ To take complete control of constraint resolution, you can use your own implemen
 
 
 
+[[documenting-your-api.constraints.groups]]
+== Validation Groups
+
+By default, all of a property's constraints are described, irrespective of their validation groups.
+To describe only the constraints in particular groups, create a javadoc:org.springframework.restdocs.constraints.ValidatorConstraintResolver[] for those groups, as shown in the following example:
+
+include-code::ValidationGroups[]
+<1> Create a `ValidatorConstraintResolver` that finds the constraints in the `OnCreate` group.
+<2> Create an instance of `ConstraintDescriptions` for the `UserInput` class that uses the resolver.
+<3> Get the descriptions of the `id` property's constraints.
+This list contains one description, for the `Null` constraint.
+
+javadoc:org.springframework.restdocs.constraints.ValidatorConstraintLookup#inGroups(java.lang.Class...)[] finds the constraints that match any of the given groups, as determined by Bean Validation's javadoc:{jakarta-bean-validation-api}/jakarta.validation.metadata.ElementDescriptor$ConstraintFinder#unorderedAndMatchingGroups(java.lang.Class...)[].
+When no groups are specified, Bean Validation validates the constraints in its javadoc:{jakarta-bean-validation-api}/jakarta.validation.groups.Default[] group.
+To describe only those constraints, use `ValidatorConstraintLookup.inGroups(Default.class)`.
+A single `ValidatorConstraintResolver` can be used to create a resolver for each set of groups, as its javadoc:org.springframework.restdocs.constraints.ValidatorConstraintResolver#withConstraints(org.springframework.restdocs.constraints.ValidatorConstraintLookup)[`withConstraints`] method returns a new resolver that uses the same `Validator`.
+
+For complete control, use your own javadoc:org.springframework.restdocs.constraints.ValidatorConstraintLookup[] implementation.
+It is an interface that is given the Bean Validation javadoc:{jakarta-bean-validation-api}/jakarta.validation.metadata.ElementDescriptor[] of the element whose constraints are being resolved.
+
+
+
 [[documenting-your-api.constraints.describing]]
 == Describing Constraints
 

@@ -123,6 +123,8 @@ public class AntoraPlugin implements Plugin<Project> {
 					version.toString().endsWith("SNAPSHOT") ? "main" : "v$%s".formatted(version));
 			attributes.put("github", "https://github.com/spring-projects/spring-restdocs");
 			attributes.put("include-java", "ROOT:example$java/org/springframework/restdocs/docs");
+			attributes.put("jakarta-bean-validation-api",
+					"https://jakarta.ee/specifications/bean-validation/3.1/apidocs");
 			attributes.put("project-version", version.toString());
 			attributes.put("samples", "https://github.com/spring-projects/spring-restdocs-samples/tree/main");
 			attributes.put("source", "https://github.com/spring-projects/spring-restdocs/tree/{branch-or-tag}");
