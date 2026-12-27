@@ -158,6 +158,54 @@ class HttpieRequestSnippetTests {
 	}
 
 	@RenderedSnippetTest
+	void postRequestWithParameterValueStartingWithAt(OperationBuilder operationBuilder, AssertableSnippets snippets)
+			throws IOException {
+		new HttpieRequestSnippet(this.commandFormatter).document(operationBuilder.request("http://localhost/foo")
+			.method("POST")
+			.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+			.content("k1=%40alice")
+			.build());
+		assertThat(snippets.httpieRequest()).isCodeBlock((codeBlock) -> codeBlock.withLanguage("bash")
+			.content("$ http --form POST 'http://localhost/foo' 'k1=\\@alice'"));
+	}
+
+	@RenderedSnippetTest
+	void postRequestWithParameterValueStartingWithEquals(OperationBuilder operationBuilder, AssertableSnippets snippets)
+			throws IOException {
+		new HttpieRequestSnippet(this.commandFormatter).document(operationBuilder.request("http://localhost/foo")
+			.method("POST")
+			.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+			.content("k1=%3Db")
+			.build());
+		assertThat(snippets.httpieRequest()).isCodeBlock((codeBlock) -> codeBlock.withLanguage("bash")
+			.content("$ http --form POST 'http://localhost/foo' 'k1=\\=b'"));
+	}
+
+	@RenderedSnippetTest
+	void postRequestWithParameterNameContainingSeparators(OperationBuilder operationBuilder,
+			AssertableSnippets snippets) throws IOException {
+		new HttpieRequestSnippet(this.commandFormatter).document(operationBuilder.request("http://localhost/foo")
+			.method("POST")
+			.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+			.content("a%3Ab%3Bc%3Dd%40e=v1")
+			.build());
+		assertThat(snippets.httpieRequest()).isCodeBlock((codeBlock) -> codeBlock.withLanguage("bash")
+			.content("$ http --form POST 'http://localhost/foo' 'a\\:b\\;c\\=d\\@e=v1'"));
+	}
+
+	@RenderedSnippetTest
+	void postRequestWithParameterValueThatDoesNotNeedEscaping(OperationBuilder operationBuilder,
+			AssertableSnippets snippets) throws IOException {
+		new HttpieRequestSnippet(this.commandFormatter).document(operationBuilder.request("http://localhost/foo")
+			.method("POST")
+			.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+			.content("k1=a%40b%3Dc%3Ad%3Be")
+			.build());
+		assertThat(snippets.httpieRequest()).isCodeBlock((codeBlock) -> codeBlock.withLanguage("bash")
+			.content("$ http --form POST 'http://localhost/foo' 'k1=a@b=c:d;e'"));
+	}
+
+	@RenderedSnippetTest
 	void putRequestWithOneParameter(OperationBuilder operationBuilder, AssertableSnippets snippets) throws IOException {
 		new HttpieRequestSnippet(this.commandFormatter).document(operationBuilder.request("http://localhost/foo")
 			.method("PUT")
@@ -235,6 +283,32 @@ class HttpieRequestSnippetTests {
 			.build());
 		String expectedContent = "$ http --multipart POST 'http://localhost/upload'"
 				+ " 'metadata'='{\"description\": \"foo\"}'";
+		assertThat(snippets.httpieRequest())
+			.isCodeBlock((codeBlock) -> codeBlock.withLanguage("bash").content(expectedContent));
+	}
+
+	@RenderedSnippetTest
+	void multipartPostWithNoSubmittedFileNameAndContentStartingWithAt(OperationBuilder operationBuilder,
+			AssertableSnippets snippets) throws IOException {
+		new HttpieRequestSnippet(this.commandFormatter).document(operationBuilder.request("http://localhost/upload")
+			.method("POST")
+			.header(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA_VALUE)
+			.part("mention", "@alice".getBytes())
+			.build());
+		String expectedContent = "$ http --multipart POST 'http://localhost/upload' 'mention'='\\@alice'";
+		assertThat(snippets.httpieRequest())
+			.isCodeBlock((codeBlock) -> codeBlock.withLanguage("bash").content(expectedContent));
+	}
+
+	@RenderedSnippetTest
+	void multipartPostWithNoSubmittedFileNameAndNameContainingSeparators(OperationBuilder operationBuilder,
+			AssertableSnippets snippets) throws IOException {
+		new HttpieRequestSnippet(this.commandFormatter).document(operationBuilder.request("http://localhost/upload")
+			.method("POST")
+			.header(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA_VALUE)
+			.part("a:b;c=d@e", "foo".getBytes())
+			.build());
+		String expectedContent = "$ http --multipart POST 'http://localhost/upload' 'a\\:b\\;c\\=d\\@e'='foo'";
 		assertThat(snippets.httpieRequest())
 			.isCodeBlock((codeBlock) -> codeBlock.withLanguage("bash").content(expectedContent));
 	}
