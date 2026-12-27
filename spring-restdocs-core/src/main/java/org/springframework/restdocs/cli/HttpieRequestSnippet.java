@@ -131,15 +131,16 @@ public class HttpieRequestSnippet extends TemplatedSnippet {
 	private void writeFormDataIfNecessary(OperationRequest request, List<String> lines) {
 		if (MediaType.APPLICATION_FORM_URLENCODED.isCompatibleWith(request.getHeaders().getContentType())) {
 			FormParameters.from(request)
-				.forEach((key, values) -> values.forEach((value) -> lines
-					.add(String.format("'%s=%s'", escapeSingleQuotes(key), escapeSingleQuotes(value)))));
+				.forEach((key, values) -> values.forEach((value) -> lines.add(String.format("'%s=%s'",
+						escapeSingleQuotes(escapeItemName(key)), escapeSingleQuotes(escapeItemValue(value))))));
 		}
 		else {
 			for (OperationRequestPart part : request.getParts()) {
 				StringBuilder oneLine = new StringBuilder();
-				oneLine.append(String.format("'%s'", part.getName()));
+				oneLine.append(String.format("'%s'", escapeItemName(part.getName())));
 				if (!StringUtils.hasText(part.getSubmittedFileName())) {
-					oneLine.append(String.format("='%s'", escapeSingleQuotes(part.getContentAsString())));
+					oneLine
+						.append(String.format("='%s'", escapeSingleQuotes(escapeItemValue(part.getContentAsString()))));
 				}
 				else {
 					oneLine.append(String.format("@'%s'", escapeSingleQuotes(part.getSubmittedFileName())));
@@ -175,6 +176,14 @@ public class HttpieRequestSnippet extends TemplatedSnippet {
 			lines.add(String.format("'Cookie:%s=%s'", escapeSingleQuotes(cookie.getName()),
 					escapeSingleQuotes(cookie.getValue())));
 		}
+	}
+
+	private static String escapeItemName(String name) {
+		return name.replaceAll("[:;=@]", "\\\\$0");
+	}
+
+	private static String escapeItemValue(String value) {
+		return (value.startsWith("@") || value.startsWith("=")) ? "\\" + value : value;
 	}
 
 	private static String escapeSingleQuotes(String input) {
