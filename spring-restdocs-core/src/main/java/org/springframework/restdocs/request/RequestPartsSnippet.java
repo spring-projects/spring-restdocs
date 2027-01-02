@@ -114,7 +114,7 @@ public class RequestPartsSnippet extends TemplatedSnippet {
 	public final RequestPartsSnippet and(List<RequestPartDescriptor> additionalDescriptors) {
 		List<RequestPartDescriptor> combinedDescriptors = new ArrayList<>(this.descriptorsByName.values());
 		combinedDescriptors.addAll(additionalDescriptors);
-		return new RequestPartsSnippet(combinedDescriptors, this.getAttributes());
+		return new RequestPartsSnippet(combinedDescriptors, this.getAttributes(), this.ignoreUndocumentedParts);
 	}
 
 	@Override

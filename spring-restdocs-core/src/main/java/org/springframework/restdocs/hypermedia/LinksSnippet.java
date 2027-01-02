@@ -240,7 +240,7 @@ public class LinksSnippet extends TemplatedSnippet {
 	public final LinksSnippet and(List<LinkDescriptor> additionalDescriptors) {
 		List<LinkDescriptor> combinedDescriptors = new ArrayList<>(this.descriptorsByRel.values());
 		combinedDescriptors.addAll(additionalDescriptors);
-		return new LinksSnippet(this.linkExtractor, combinedDescriptors, getAttributes());
+		return new LinksSnippet(this.linkExtractor, combinedDescriptors, getAttributes(), this.ignoreUndocumentedLinks);
 	}
 
 }

@@ -120,6 +120,16 @@ class LinksSnippetTests {
 	}
 
 	@RenderedSnippetTest
+	void additionalDescriptorsWithRelaxedLinks(OperationBuilder operationBuilder, AssertableSnippets snippets)
+			throws IOException {
+		HypermediaDocumentation
+			.relaxedLinks(new StubLinkExtractor().withLinks(new Link("a", "alpha"), new Link("b", "bravo")))
+			.and(new LinkDescriptor("a").description("one"))
+			.document(operationBuilder.build());
+		assertThat(snippets.links()).isTable((table) -> table.withHeader("Relation", "Description").row("`a`", "one"));
+	}
+
+	@RenderedSnippetTest
 	void tableCellContentIsEscapedWhenNecessary(OperationBuilder operationBuilder, AssertableSnippets snippets)
 			throws IOException {
 		new LinksSnippet(new StubLinkExtractor().withLinks(new Link("Foo|Bar", "foo")),
