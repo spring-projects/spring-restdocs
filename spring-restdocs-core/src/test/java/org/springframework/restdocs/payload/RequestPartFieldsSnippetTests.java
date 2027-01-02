@@ -58,6 +58,18 @@ public class RequestPartFieldsSnippetTests {
 	}
 
 	@RenderedSnippetTest
+	void mapRequestPartSubsectionWithCommonPrefix(OperationBuilder operationBuilder, AssertableSnippets snippets)
+			throws IOException {
+		PayloadDocumentation.requestPartFields("one", beneathPath("a"))
+			.andWithPrefix("b.", fieldWithPath("c").description("two"))
+			.document(operationBuilder.request("http://localhost")
+				.part("one", "{\"a\": {\"b\": {\"c\": \"charlie\"}}}".getBytes())
+				.build());
+		assertThat(snippets.requestPartFields("one", "beneath-a"))
+			.isTable((table) -> table.withHeader("Path", "Type", "Description").row("`b.c`", "`String`", "two"));
+	}
+
+	@RenderedSnippetTest
 	void multipleRequestParts(OperationBuilder operationBuilder, AssertableSnippets snippets) throws IOException {
 		Operation operation = operationBuilder.request("http://localhost")
 			.part("one", "{}".getBytes())
@@ -77,6 +89,19 @@ public class RequestPartFieldsSnippetTests {
 				operationBuilder.request("http://localhost").part("one", "{\"a\": 5, \"b\": 4}".getBytes()).build());
 		assertThat(snippets.requestPartFields("one"))
 			.isTable((table) -> table.withHeader("Path", "Type", "Description").row("`b`", "`Number`", "Field b"));
+	}
+
+	@RenderedSnippetTest
+	void allUndocumentedRequestPartFieldsContinueToBeIgnoredAfterAddingDescriptors(OperationBuilder operationBuilder,
+			AssertableSnippets snippets) throws IOException {
+		new RequestPartFieldsSnippet("one", Arrays.asList(fieldWithPath("b").description("Field b")), true)
+			.andWithPrefix("c.", fieldWithPath("d").description("Field d"))
+			.document(operationBuilder.request("http://localhost")
+				.part("one", "{\"a\": 5, \"b\": 4, \"c\": {\"d\": 3}}".getBytes())
+				.build());
+		assertThat(snippets.requestPartFields("one")).isTable((table) -> table.withHeader("Path", "Type", "Description")
+			.row("`b`", "`Number`", "Field b")
+			.row("`c.d`", "`Number`", "Field d"));
 	}
 
 	@RenderedSnippetTest

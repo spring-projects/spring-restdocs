@@ -147,6 +147,22 @@ class RequestPartsSnippetTests {
 	}
 
 	@RenderedSnippetTest
+	void additionalDescriptorsWithRelaxedRequestParts(OperationBuilder operationBuilder, AssertableSnippets snippets)
+			throws IOException {
+		RequestDocumentation.relaxedRequestParts(partWithName("a").description("one"))
+			.and(partWithName("b").description("two"))
+			.document(operationBuilder.request("http://localhost")
+				.part("a", "alpha".getBytes())
+				.and()
+				.part("b", "bravo".getBytes())
+				.and()
+				.part("c", "charlie".getBytes())
+				.build());
+		assertThat(snippets.requestParts())
+			.isTable((table) -> table.withHeader("Part", "Description").row("`a`", "one").row("`b`", "two"));
+	}
+
+	@RenderedSnippetTest
 	void requestPartsWithEscapedContent(OperationBuilder operationBuilder, AssertableSnippets snippets)
 			throws IOException {
 		RequestDocumentation.requestParts(partWithName("Foo|Bar").description("one|two"))

@@ -217,7 +217,8 @@ public class RequestPartFieldsSnippet extends AbstractFieldsSnippet {
 		combinedDescriptors.addAll(getFieldDescriptors());
 		combinedDescriptors
 			.addAll(PayloadDocumentation.applyPathPrefix(pathPrefix, Arrays.asList(additionalDescriptors)));
-		return new RequestPartFieldsSnippet(this.partName, combinedDescriptors, this.getAttributes());
+		return new RequestPartFieldsSnippet(this.partName, getSubsectionExtractor(), combinedDescriptors,
+				this.getAttributes(), isIgnoredUndocumentedFields());
 	}
 
 	/**
@@ -233,7 +234,8 @@ public class RequestPartFieldsSnippet extends AbstractFieldsSnippet {
 			List<FieldDescriptor> additionalDescriptors) {
 		List<FieldDescriptor> combinedDescriptors = new ArrayList<>(getFieldDescriptors());
 		combinedDescriptors.addAll(PayloadDocumentation.applyPathPrefix(pathPrefix, additionalDescriptors));
-		return new RequestPartFieldsSnippet(this.partName, combinedDescriptors, this.getAttributes());
+		return new RequestPartFieldsSnippet(this.partName, getSubsectionExtractor(), combinedDescriptors,
+				this.getAttributes(), isIgnoredUndocumentedFields());
 	}
 
 }
